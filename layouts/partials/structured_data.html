@@ -37,6 +37,8 @@
     "email" $email
     "address" $address
     "openingHoursSpecification" $hours
+    "priceRange" "$$"
+    "servesCuisine" (slice "Craft Beer" "Irish Pub")
     "sameAs" $social -}}
 {{- with $image }}{{ $business = merge $business (dict "image" .) }}{{ end }}
 <script type="application/ld+json">{{ $business | jsonify | safeJS }}</script>
