@@ -1,0 +1,60 @@
+{{- /*
+  Hidden information for Google search and Maps (schema.org JSON-LD):
+  the brewery's details and hours (data/hours.yaml) and upcoming music and
+  events (data/events.json, written daily by scripts/calendar_to_csv.py).
+*/ -}}
+{{- $address := dict
+    "@type" "PostalAddress"
+    "streetAddress" "592 Monument St."
+    "addressLocality" "Danville"
+    "addressRegion" "VA"
+    "postalCode" "24541"
+    "addressCountry" "US" -}}
+{{- $place := dict "@type" "Place" "name" site.Params.title "address" $address -}}
+
+{{- $hours := slice -}}
+{{- range site.Data.hours -}}
+  {{- $hours = $hours | append (dict "@type" "OpeningHoursSpecification" "dayOfWeek" .days "opens" .opens "closes" .closes) -}}
+{{- end -}}
+
+{{- $phone := "" -}}{{- $email := "" -}}{{- $social := slice -}}
+{{- range site.Params.contacts -}}
+  {{- if eq .label "phone" }}{{ $phone = .value }}
+  {{- else if eq .label "email" }}{{ $email = .value }}
+  {{- else if hasPrefix .url "http" }}{{ $social = $social | append .url }}{{ end -}}
+{{- end -}}
+
+{{- $image := "" -}}
+{{- with index site.Params.images 0 }}{{ with resources.Get . }}{{ $image = .Permalink }}{{ end }}{{ end -}}
+
+{{- $business := dict
+    "@context" "https://schema.org"
+    "@type" "Brewery"
+    "name" site.Params.title
+    "description" site.Params.description
+    "url" site.Home.Permalink
+    "telephone" $phone
+    "email" $email
+    "address" $address
+    "openingHoursSpecification" $hours
+    "sameAs" $social -}}
+{{- with $image }}{{ $business = merge $business (dict "image" .) }}{{ end }}
+<script type="application/ld+json">{{ $business | jsonify | safeJS }}</script>
+
+{{- $organizer := dict "@type" "Organization" "name" site.Params.title "url" site.Home.Permalink -}}
+{{- range site.Data.events }}
+  {{- $event := dict
+      "@context" "https://schema.org"
+      "@type" (cond (eq .type "music") "MusicEvent" "Event")
+      "name" .name
+      "startDate" .start
+      "eventStatus" "https://schema.org/EventScheduled"
+      "eventAttendanceMode" "https://schema.org/OfflineEventAttendanceMode"
+      "location" $place
+      "organizer" $organizer -}}
+  {{- with .end }}{{ $event = merge $event (dict "endDate" .) }}{{ end }}
+  {{- with .description }}{{ $event = merge $event (dict "description" .) }}{{ end }}
+  {{- with .performer }}{{ $event = merge $event (dict "performer" (dict "@type" "PerformingGroup" "name" .)) }}{{ end }}
+  {{- with $image }}{{ $event = merge $event (dict "image" .) }}{{ end }}
+<script type="application/ld+json">{{ $event | jsonify | safeJS }}</script>
+{{- end }}

@@ -1,0 +1,20 @@
+# Opening hours: the single place to change them.
+# Shown in the "Visit Us" section and sent to Google (search and Maps).
+# label = what visitors read; days = the days it covers; opens/closes = 24-hour time.
+# A day not listed here counts as closed.
+- label: Tuesday - Thursday
+  days: [Tuesday, Wednesday, Thursday]
+  opens: "16:00"
+  closes: "21:00"
+- label: Friday
+  days: [Friday]
+  opens: "16:00"
+  closes: "22:00"
+- label: Saturday
+  days: [Saturday]
+  opens: "14:00"
+  closes: "22:00"
+- label: Sunday
+  days: [Sunday]
+  opens: "14:00"
+  closes: "20:00"

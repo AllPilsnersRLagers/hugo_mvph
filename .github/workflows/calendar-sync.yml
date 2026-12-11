@@ -28,13 +28,13 @@ jobs:
 
       - name: Commit if changed
         run: |
-          if git diff --quiet assets/beer_menus/; then
+          if git diff --quiet assets/beer_menus/ && [ -z "$(git status --porcelain data/events.json)" ]; then
             echo "No calendar changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/beer_menus/truck_menu.csv assets/beer_menus/event_menu.csv
+          git add assets/beer_menus/truck_menu.csv assets/beer_menus/event_menu.csv data/events.json
           git commit -m "Update food truck and event tables from calendar"
           git pull --rebase origin main
           git push origin HEAD:main

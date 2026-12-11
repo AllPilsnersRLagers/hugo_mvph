@@ -1,0 +1,4 @@
+{{- /* Opening hours from data/hours.yaml, e.g. "Friday 4:00 PM - 10:00 PM". */ -}}
+{{- range site.Data.hours }}
+- {{ .label }} {{ (time.AsTime (printf "2000-01-01T%s:00" .opens)).Format "3:04 PM" }} - {{ (time.AsTime (printf "2000-01-01T%s:00" .closes)).Format "3:04 PM" }}
+{{- end }}

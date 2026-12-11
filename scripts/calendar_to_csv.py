@@ -15,10 +15,14 @@ Only calendar entries whose title starts with a tag are published:
 
 Untagged entries are private and skipped.
 
+Music and Event entries are also written, with full start/end times, to
+data/events.json, which the site turns into event listings for Google.
+
 Run with:  uv run scripts/calendar_to_csv.py
 """
 
 import csv
+import json
 import html
 import re
 import urllib.request
@@ -40,6 +44,7 @@ DAYS_AHEAD = 90
 MENU_DIR = Path(__file__).resolve().parent.parent / "assets" / "beer_menus"
 TRUCK_CSV = MENU_DIR / "truck_menu.csv"
 EVENT_CSV = MENU_DIR / "event_menu.csv"
+EVENTS_JSON = Path(__file__).resolve().parent.parent / "data" / "events.json"
 
 TAG_PATTERN = re.compile(r"^\s*(food|music|event)\s*:\s*(.+?)\s*$", re.IGNORECASE)
 MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June",
@@ -59,6 +64,16 @@ def local_start(event):
             return start.replace(tzinfo=TIMEZONE)
         return start.astimezone(TIMEZONE)
     return datetime(start.year, start.month, start.day, tzinfo=TIMEZONE)
+
+
+def local_end(event):
+    """End of the event in TIMEZONE; Google calendar entries always have one, but be safe."""
+    if "DTEND" not in event:
+        return None
+    end = event["DTEND"].dt
+    if isinstance(end, datetime):
+        return end.replace(tzinfo=TIMEZONE) if end.tzinfo is None else end.astimezone(TIMEZONE)
+    return datetime(end.year, end.month, end.day, tzinfo=TIMEZONE)
 
 
 def ordinal(day):
@@ -86,7 +101,7 @@ def build_rows(calendar, today):
     window_end = window_start + timedelta(days=DAYS_AHEAD)
     occurrences = recurring_ical_events.of(calendar).between(window_start, window_end)
 
-    trucks, events = [], []
+    trucks, events, listings = [], [], []
     for event in sorted(occurrences, key=local_start):
         match = TAG_PATTERN.match(str(event.get("SUMMARY", "")))
         if not match:
@@ -97,6 +112,12 @@ def build_rows(calendar, today):
             continue
         when = format_date(start.date())
         lines = description_lines(event)
+        all_day = not isinstance(event["DTSTART"].dt, datetime)
+        end = local_end(event)
+        listing = {
+            "start": start.date().isoformat() if all_day else start.isoformat(),
+            "end": (end.date().isoformat() if all_day else end.isoformat()) if end else "",
+        }
 
         if tag == "food":
             style = " ".join(lines)
@@ -105,9 +126,13 @@ def build_rows(calendar, today):
             trucks.append([when, name, style])
         elif tag == "music":
             events.append([when, "Live Music", name])
+            listings.append({"type": "music", "name": f"Live Music: {name}",
+                             "performer": name, "description": f"Live music with {name}", **listing})
         else:
             events.append([when, name, " ".join(lines)])
-    return trucks, events
+            listings.append({"type": "event", "name": name,
+                             "description": " ".join(lines), **listing})
+    return trucks, events, listings
 
 
 def write_csv(path, header, rows):
@@ -117,9 +142,11 @@ def write_csv(path, header, rows):
 
 def main():
     today = datetime.now(TIMEZONE).date()
-    trucks, events = build_rows(fetch_calendar(CALENDAR_URL), today)
+    trucks, events, listings = build_rows(fetch_calendar(CALENDAR_URL), today)
     write_csv(TRUCK_CSV, ["Date", "Name", "Food Style"], trucks)
     write_csv(EVENT_CSV, ["Date", "Name", "Description"], events)
+    EVENTS_JSON.parent.mkdir(exist_ok=True)
+    EVENTS_JSON.write_text(json.dumps(listings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {len(trucks)} food trucks and {len(events)} events from {today}.")
 
 
