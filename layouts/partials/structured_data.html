@@ -58,5 +58,11 @@
   {{- with .description }}{{ $event = merge $event (dict "description" .) }}{{ end }}
   {{- with .performer }}{{ $event = merge $event (dict "performer" (dict "@type" "PerformingGroup" "name" .)) }}{{ end }}
   {{- with $image }}{{ $event = merge $event (dict "image" .) }}{{ end }}
+  {{- /* Live music is free, no cover. */ -}}
+  {{- if eq .type "music" }}
+    {{- $event = merge $event (dict "isAccessibleForFree" true "offers" (dict
+        "@type" "Offer" "price" "0" "priceCurrency" "USD"
+        "availability" "https://schema.org/InStock" "url" site.Home.Permalink)) }}
+  {{- end }}
 <script type="application/ld+json">{{ $event | jsonify | safeJS }}</script>
 {{- end }}
