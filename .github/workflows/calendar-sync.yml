@@ -19,7 +19,7 @@ jobs:
         with:
           ref: main
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           cache-dependency-glob: scripts/calendar_to_csv.py
 
