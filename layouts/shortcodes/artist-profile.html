@@ -1,0 +1,19 @@
+{{- /* The next artist's profile (the Music: calendar entry's description) and the upcoming lineup. */ -}}
+{{- $shows := where (site.Data.events | default slice) "type" "music" -}}
+{{- with index $shows 0 }}{{ if .about }}
+<h3>Next up: {{ .performer }}</h3>
+<p><em>{{ .date_label }}{{ with .time_label }}, {{ . }}{{ end }}</em></p>
+  {{- range .about }}
+<p>{{ replaceRE `(https?://[^\s<]+)` `<a href="$1">$1</a>` (htmlEscape .) | safeHTML }}</p>
+  {{- end }}
+{{- end }}{{ end }}
+<h3>Upcoming live music</h3>
+{{- with $shows }}
+<ul>
+  {{- range . }}
+  <li><strong>{{ .date_label }}{{ with .time_label }}, {{ . }}{{ end }}:</strong> {{ .performer }}</li>
+  {{- end }}
+</ul>
+{{- else }}
+<p>Nothing booked yet. Check back soon!</p>
+{{- end }}

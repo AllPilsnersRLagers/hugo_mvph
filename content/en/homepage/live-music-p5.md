@@ -20,8 +20,6 @@ header_menu: true
 ---
 ### On deck:
 
-TBD
-
-This week's Artist Profile [here](artist)
+{{< on-deck >}}
 
 ----

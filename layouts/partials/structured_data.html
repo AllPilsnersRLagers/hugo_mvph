@@ -17,6 +17,14 @@
   {{- $hours = $hours | append (dict "@type" "OpeningHoursSpecification" "dayOfWeek" .days "opens" .opens "closes" .closes) -}}
 {{- end -}}
 
+{{- $special := slice -}}
+{{- range site.Data.special_hours | default slice -}}
+  {{- /* Google's way of saying "closed all day" is opens = closes = 00:00. */ -}}
+  {{- $special = $special | append (dict "@type" "OpeningHoursSpecification"
+      "validFrom" .date "validThrough" .date
+      "opens" (cond .closed "00:00" .opens) "closes" (cond .closed "00:00" .closes)) -}}
+{{- end -}}
+
 {{- $phone := "" -}}{{- $email := "" -}}{{- $social := slice -}}
 {{- range site.Params.contacts -}}
   {{- if eq .label "phone" }}{{ $phone = .value }}
@@ -41,6 +49,7 @@
     "servesCuisine" (slice "Craft Beer" "Irish Pub")
     "sameAs" $social -}}
 {{- with $image }}{{ $business = merge $business (dict "image" .) }}{{ end }}
+{{- with $special }}{{ $business = merge $business (dict "specialOpeningHoursSpecification" .) }}{{ end }}
 <script type="application/ld+json">{{ $business | jsonify | safeJS }}</script>
 
 {{- $organizer := dict "@type" "Organization" "name" site.Params.title "url" site.Home.Permalink -}}

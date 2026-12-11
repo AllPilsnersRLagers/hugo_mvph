@@ -10,13 +10,18 @@
 Only calendar entries whose title starts with a tag are published:
 
     Food: <truck name>     description = food style, or "Food: <truck name>, <style>"
-    Music: <artist>        shown as "Live Music"
+    Music: <artist>        shown as "Live Music"; description = artist profile (optional)
     Event: <event name>    description = description
+    Closed: <reason>       all-day entry: the pub is closed that day (or days)
+    Hours: <reason>        the entry's start/end times are that day's opening hours
 
 Untagged entries are private and skipped.
 
 Music and Event entries are also written, with full start/end times, to
-data/events.json, which the site turns into event listings for Google.
+data/events.json: the site's "On deck" list, the Artist Profile page and
+event listings for Google. Closed and Hours entries go to
+data/special_hours.json: a notice under the opening hours for the next
+NOTICE_DAYS days, and special hours for Google.
 
 Run with:  uv run scripts/calendar_to_csv.py
 """
@@ -40,13 +45,16 @@ CALENDAR_URL = (
 )
 TIMEZONE = ZoneInfo("America/New_York")
 DAYS_AHEAD = 90
+NOTICE_DAYS = 7  # show a closure/special hours notice on the site this many days ahead
 
 MENU_DIR = Path(__file__).resolve().parent.parent / "assets" / "beer_menus"
 TRUCK_CSV = MENU_DIR / "truck_menu.csv"
 EVENT_CSV = MENU_DIR / "event_menu.csv"
-EVENTS_JSON = Path(__file__).resolve().parent.parent / "data" / "events.json"
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+EVENTS_JSON = DATA_DIR / "events.json"
+SPECIAL_HOURS_JSON = DATA_DIR / "special_hours.json"
 
-TAG_PATTERN = re.compile(r"^\s*(food|music|event)\s*:\s*(.+?)\s*$", re.IGNORECASE)
+TAG_PATTERN = re.compile(r"^\s*(food|music|event|closed|hours)\s*:\s*(.+?)\s*$", re.IGNORECASE)
 MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June",
           "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."]
 
@@ -88,6 +96,33 @@ def format_date(day):
     return f"{day.strftime('%a')}. {MONTHS[day.month - 1]} {ordinal(day.day)}"
 
 
+def format_time(moment):
+    """e.g. '6:00 PM'."""
+    return moment.strftime("%I:%M %p").lstrip("0")
+
+
+def special_hours(event, start, end, tag, label, today):
+    """Closed/Hours entries as one dict per day from today on (a closure may span several days)."""
+    all_day = not isinstance(event["DTSTART"].dt, datetime)
+    if tag == "hours":
+        if all_day or end is None:
+            print(f"Skipped 'Hours: {label}' on {start.date()}: it needs a start and end time.")
+            return []
+        days = [(start.date(), {"closed": False,
+                                "opens": start.strftime("%H:%M"), "closes": end.strftime("%H:%M"),
+                                "hours_label": f"{format_time(start)} - {format_time(end)}"})]
+    else:
+        # All-day entries end at midnight after their last day; a timed "Closed" counts for its start day.
+        last = (end.date() - timedelta(days=1)) if all_day and end else start.date()
+        days, day = [], start.date()
+        while day <= max(last, start.date()):
+            days.append((day, {"closed": True, "hours_label": "Closed"}))
+            day += timedelta(days=1)
+    return [{"date": day.isoformat(), "date_label": format_date(day), "label": label,
+             "notice": day <= today + timedelta(days=NOTICE_DAYS), **info}
+            for day, info in days if day >= today]
+
+
 def description_lines(event):
     """Google sends descriptions as plain text or light HTML; return the non-empty text lines."""
     text = str(event.get("DESCRIPTION", ""))
@@ -101,13 +136,16 @@ def build_rows(calendar, today):
     window_end = window_start + timedelta(days=DAYS_AHEAD)
     occurrences = recurring_ical_events.of(calendar).between(window_start, window_end)
 
-    trucks, events, listings = [], [], []
+    trucks, events, listings, specials = [], [], [], []
     for event in sorted(occurrences, key=local_start):
         match = TAG_PATTERN.match(str(event.get("SUMMARY", "")))
         if not match:
             continue
         tag, name = match.group(1).lower(), match.group(2)
         start = local_start(event)
+        if tag in ("closed", "hours"):
+            specials += special_hours(event, start, local_end(event), tag, name, today)
+            continue
         if start.date() < today:
             continue
         when = format_date(start.date())
@@ -117,6 +155,8 @@ def build_rows(calendar, today):
         listing = {
             "start": start.date().isoformat() if all_day else start.isoformat(),
             "end": (end.date().isoformat() if all_day else end.isoformat()) if end else "",
+            "date_label": when,
+            "time_label": "" if all_day else format_time(start),
         }
 
         if tag == "food":
@@ -126,13 +166,15 @@ def build_rows(calendar, today):
             trucks.append([when, name, style])
         elif tag == "music":
             events.append([when, "Live Music", name])
-            listings.append({"type": "music", "name": f"Live Music: {name}",
-                             "performer": name, "description": f"Live music with {name}", **listing})
+            listings.append({"type": "music", "name": f"Live Music: {name}", "performer": name,
+                             "description": " ".join(lines) or f"Live music with {name}",
+                             "about": lines, **listing})
         else:
             events.append([when, name, " ".join(lines)])
             listings.append({"type": "event", "name": name,
                              "description": " ".join(lines), **listing})
-    return trucks, events, listings
+    specials.sort(key=lambda day: day["date"])
+    return trucks, events, listings, specials
 
 
 def write_csv(path, header, rows):
@@ -140,14 +182,20 @@ def write_csv(path, header, rows):
         csv.writer(f).writerows([header, *rows])
 
 
+def write_json(path, data):
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main():
     today = datetime.now(TIMEZONE).date()
-    trucks, events, listings = build_rows(fetch_calendar(CALENDAR_URL), today)
+    trucks, events, listings, specials = build_rows(fetch_calendar(CALENDAR_URL), today)
     write_csv(TRUCK_CSV, ["Date", "Name", "Food Style"], trucks)
     write_csv(EVENT_CSV, ["Date", "Name", "Description"], events)
-    EVENTS_JSON.parent.mkdir(exist_ok=True)
-    EVENTS_JSON.write_text(json.dumps(listings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Wrote {len(trucks)} food trucks and {len(events)} events from {today}.")
+    DATA_DIR.mkdir(exist_ok=True)
+    write_json(EVENTS_JSON, listings)
+    write_json(SPECIAL_HOURS_JSON, specials)
+    print(f"Wrote {len(trucks)} food trucks, {len(events)} events and "
+          f"{len(specials)} special-hours days from {today}.")
 
 
 if __name__ == "__main__":

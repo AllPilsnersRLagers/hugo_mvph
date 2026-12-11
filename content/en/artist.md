@@ -1,6 +1,3 @@
-## This week's artist profile
+## Artist profile
 
-No Artist Info at this time.
-
-Events TBD
-
+{{< artist-profile >}}

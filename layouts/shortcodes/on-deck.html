@@ -1,0 +1,14 @@
+{{- /* The next 3 live music shows, from data/events.json (written daily from the calendar). */ -}}
+{{- $shows := where (site.Data.events | default slice) "type" "music" -}}
+{{- with first 3 $shows }}
+<ul>
+  {{- range . }}
+  <li><strong>{{ .date_label }}{{ with .time_label }}, {{ . }}{{ end }}:</strong> {{ .performer }}</li>
+  {{- end }}
+</ul>
+  {{- with index . 0 }}{{ if .about }}
+<p>Read about {{ .performer }}, our next artist, <a href="{{ "artist/" | relURL }}">here</a>.</p>
+  {{- end }}{{ end }}
+{{- else }}
+<p>Check back soon!</p>
+{{- end }}
