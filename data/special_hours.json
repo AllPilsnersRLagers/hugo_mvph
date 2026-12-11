@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "date": "2026-12-25",
+    "date_label": "Fri. Dec. 25th",
+    "label": "Christmas",
+    "notice": false,
+    "closed": true,
+    "hours_label": "Closed"
+  },
+  {
+    "date": "2026-12-31",
+    "date_label": "Thu. Dec. 31st",
+    "label": "New years eve",
+    "notice": false,
+    "closed": false,
+    "opens": "16:00",
+    "closes": "13:00",
+    "hours_label": "4:00 PM - 1:00 PM"
+  }
+]
