@@ -1,0 +1,11 @@
+{{- /* The next 3 special events (calendar "Event:" entries), from data/events.json (written daily from the calendar). */ -}}
+{{- $events := where (site.Data.events | default slice) "type" "event" -}}
+{{- with first 3 $events }}
+<ul>
+  {{- range . }}
+  <li><strong>{{ .date_label }}{{ with .time_label }}, {{ . }}{{ end }}:</strong> {{ .name }}{{ with .description }}: {{ . }}{{ end }}</li>
+  {{- end }}
+</ul>
+{{- else }}
+<p>Check back soon!</p>
+{{- end }}
