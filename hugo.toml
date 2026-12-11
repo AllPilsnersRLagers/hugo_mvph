@@ -116,3 +116,8 @@ enableEmoji = true
     # contentDir = "content/de"
     # languageName = "Deutsch"
 
+
+# Let templates read Netlify's COMMIT_REF, so the homepage can say which
+# version it was built from (checked daily by .github/workflows/site-check.yml).
+[security.funcs]
+  getenv = ['^HUGO_', '^CI$', '^COMMIT_REF$']

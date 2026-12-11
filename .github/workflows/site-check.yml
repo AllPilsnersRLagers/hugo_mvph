@@ -1,0 +1,73 @@
+# Daily check that the website is keeping itself up to date.
+# If a check fails, this run fails and GitHub sends its usual "Run failed" email
+# (GitHub Settings > Notifications > Actions must allow failure emails).
+name: Website check
+
+on:
+  schedule:
+    - cron: "0 14 * * *"  # 14:00 UTC = 10 a.m. EDT / 9 a.m. EST, after the calendar sync
+  workflow_dispatch:       # "Run workflow" button on the Actions tab
+    inputs:
+      test_alert:
+        description: "Fail on purpose, to see what the alert email looks like"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SITE_URL: https://mvpublichouse.com/
+      DEPLOY_GRACE_SECONDS: 3600   # give Netlify an hour to publish a new commit
+      CALENDAR_MAX_AGE_HOURS: 48   # the calendar sync should succeed at least this often
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 50
+
+      - name: Check the live site is on the latest version
+        run: |
+          head=$(git rev-parse HEAD)
+          live=$(curl -sfL --max-time 30 "$SITE_URL" | grep -o 'name="mvph-build" content="[0-9a-f]*"' | cut -d'"' -f4 || true)
+          age=$(( $(date +%s) - $(git log -1 --format=%ct "$head") ))
+          if [ -z "$live" ]; then
+            msg="The website didn't answer, or its version tag is missing. Check Netlify's deploy log."
+          elif [ "$live" = "$head" ]; then
+            echo "Live site is on the latest commit ($head)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          elif [ "$age" -lt "$DEPLOY_GRACE_SECONDS" ]; then
+            echo "Latest commit is under an hour old; Netlify may still be publishing it." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          else
+            msg="The website is still on an older version (${live:0:7}); the latest on GitHub is ${head:0:7} \"$(git log -1 --format=%s "$head")\". A Netlify build has probably failed: check its deploy log."
+          fi
+          echo "::error::$msg"
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Check the calendar sync ran recently
+        if: ${{ !cancelled() }}
+        run: |
+          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow calendar-sync.yml --status success \
+                 --limit 1 --json createdAt --jq '.[0].createdAt // empty')
+          if [ -n "$last" ] && [ $(( $(date +%s) - $(date -d "$last" +%s) )) -lt $(( CALENDAR_MAX_AGE_HOURS * 3600 )) ]; then
+            echo "Calendar sync last succeeded at $last." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          msg="The calendar sync hasn't succeeded in the last $CALENDAR_MAX_AGE_HOURS hours (last success: ${last:-never}). Check the Actions tab: it may be failing, or GitHub may have paused it (there's an Enable workflow button)."
+          echo "::error::$msg"
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Test alert
+        if: ${{ inputs.test_alert }}
+        run: |
+          echo "::error::This is a test alert. Nothing is wrong with the website."
+          echo "This is a test alert. Nothing is wrong with the website." >> "$GITHUB_STEP_SUMMARY"
+          exit 1

@@ -45,6 +45,8 @@
 
 <!-- Business details, hours and upcoming events for Google (home page only) -->
 {{ if .IsHome }}{{ partial "structured_data.html" . }}{{ end }}
+{{- /* Which git commit Netlify built this from; the daily site check compares it with main. */ -}}
+{{ with getenv "COMMIT_REF" }}<meta name="mvph-build" content="{{ . }}">{{ end }}
 
 <!-- Web app manifest: Android uses these icons for home-screen shortcuts -->
 {{ $icons := slice }}
