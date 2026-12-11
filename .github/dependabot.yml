@@ -1,0 +1,13 @@
+# Keep the GitHub add-ons used by the automation jobs (.github/workflows/) up to date.
+# Once a month Dependabot opens a single pull request if any have updates; review and merge it.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Update automation add-ons"
