@@ -40,7 +40,7 @@ _________________
   class="ma0 w-75"
 >}}
 
-#### Special Events
+#### Music and Special Events Lineup
 
 _________________
 
