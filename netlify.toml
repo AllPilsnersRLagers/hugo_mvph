@@ -1,0 +1,21 @@
+# Netlify build settings (these override the ones in the Netlify web UI).
+# The Hugo version is pinned on purpose: change HUGO_VERSION here to upgrade,
+# after testing a local build with the same version.
+# Hugo 0.170+ has no built-in Sass, so the build installs Dart Sass first.
+
+[build.environment]
+  HUGO_VERSION = "0.172.1"
+  DART_SASS_VERSION = "1.109.0"
+  TZ = "America/New_York"
+
+[build]
+  publish = "public"
+  command = """\
+    curl -sfLO "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz" && \
+    mkdir -p "${HOME}/.local" && \
+    tar -C "${HOME}/.local" -xf "dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz" && \
+    rm "dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz" && \
+    export PATH="${HOME}/.local/dart-sass:${PATH}" && \
+    git config --global core.quotepath false && \
+    hugo build --gc \
+    """

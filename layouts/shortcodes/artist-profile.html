@@ -1,5 +1,5 @@
 {{- /* The next artist's profile (the Music: calendar entry's description) and the upcoming lineup. */ -}}
-{{- $shows := where (site.Data.events | default slice) "type" "music" -}}
+{{- $shows := where (hugo.Data.events | default slice) "type" "music" -}}
 {{- with index $shows 0 }}{{ if .about }}
 <h3>Next up: {{ .performer }}</h3>
 <p><em>{{ .date_label }}{{ with .time_label }}, {{ . }}{{ end }}</em></p>

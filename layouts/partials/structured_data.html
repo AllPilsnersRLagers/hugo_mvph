@@ -13,12 +13,12 @@
 {{- $place := dict "@type" "Place" "name" site.Params.title "address" $address -}}
 
 {{- $hours := slice -}}
-{{- range site.Data.hours -}}
+{{- range hugo.Data.hours -}}
   {{- $hours = $hours | append (dict "@type" "OpeningHoursSpecification" "dayOfWeek" .days "opens" .opens "closes" .closes) -}}
 {{- end -}}
 
 {{- $special := slice -}}
-{{- range site.Data.special_hours | default slice -}}
+{{- range hugo.Data.special_hours | default slice -}}
   {{- /* Google's way of saying "closed all day" is opens = closes = 00:00. */ -}}
   {{- $special = $special | append (dict "@type" "OpeningHoursSpecification"
       "validFrom" .date "validThrough" .date
@@ -53,7 +53,7 @@
 <script type="application/ld+json">{{ $business | jsonify | safeJS }}</script>
 
 {{- $organizer := dict "@type" "Organization" "name" site.Params.title "url" site.Home.Permalink -}}
-{{- range site.Data.events }}
+{{- range hugo.Data.events }}
   {{- $event := dict
       "@context" "https://schema.org"
       "@type" (cond (eq .type "music") "MusicEvent" "Event")

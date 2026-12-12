@@ -1,5 +1,5 @@
 {{- /* The next 3 live music shows, from data/events.json (written daily from the calendar). */ -}}
-{{- $shows := where (site.Data.events | default slice) "type" "music" -}}
+{{- $shows := where (hugo.Data.events | default slice) "type" "music" -}}
 {{- with first 3 $shows }}
 <ul>
   {{- range . }}

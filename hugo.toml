@@ -121,3 +121,7 @@ enableEmoji = true
 # version it was built from (checked daily by .github/workflows/site-check.yml).
 [security.funcs]
   getenv = ['^HUGO_', '^CI$', '^COMMIT_REF$']
+
+# Keep resized photos in Netlify's build cache between builds.
+[caches.images]
+  dir = ":cacheDir/images"

@@ -11,7 +11,7 @@
       {{- /* Site override of the theme's figure: phone photos (JPEG) are turned upright
              and shrunk to a web-sized copy at build time. The original file is left as it is. */ -}}
       {{- if and (eq .ResourceType "image") (eq .MediaType.SubType "jpeg") -}}
-        {{- with .Exif }}{{ if ne (.Tags.Orientation | default 1) 1 }}{{ $img = $img | images.Filter images.AutoOrient }}{{ end }}{{ end -}}
+        {{- with .Meta }}{{ if ne (.Orientation | default 1) 1 }}{{ $img = $img | images.Filter images.AutoOrient }}{{ end }}{{ end -}}
         {{- if gt $img.Width 1600 }}{{ $img = $img.Resize "1600x webp q80" }}{{ else }}{{ $img = $img.Process "webp q80" }}{{ end -}}
       {{- end -}}
       {{- $src = $img.RelPermalink -}}
