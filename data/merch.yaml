@@ -1,0 +1,29 @@
+# Merch shown in the homepage "Merch" section (layouts/shortcodes/merch.html).
+# The shop itself is Fourthwall; each card links to that item's page there.
+# To swap an item: change its name, price, link, and put its photo in assets/images/merch/.
+shop_url: https://mountain-valley-public-house-shop.fourthwall.com/
+
+items:
+  - name: Green Logo Tee
+    price: "$20"
+    image: images/merch/green-logo-t.png
+    alt: Black t-shirt with the green Mountain Valley Public House logo on the chest
+    link: https://mountain-valley-public-house-shop.fourthwall.com/products/green-logo-t
+
+  - name: Radiator Shop Tee
+    price: "$20"
+    image: images/merch/radiator-shop-t.jpg
+    alt: Back of a black t-shirt printed with an old-style newspaper ad announcing the opening of Mountain Valley Public House
+    link: https://mountain-valley-public-house-shop.fourthwall.com/products/radiator-shop-t
+
+  - name: Zip-Up Hoodie
+    price: "$50"
+    image: images/merch/zip-up-hoodie.png
+    alt: Black zip-up hoodie with the green Mountain Valley Public House logo
+    link: https://mountain-valley-public-house-shop.fourthwall.com/products/zip-up-hoodie
+
+  - name: Logo Hat
+    price: "$25"
+    image: images/merch/hat.png
+    alt: Black flat-brim hat with the round Mountain Valley Public House craft brewery badge
+    link: https://mountain-valley-public-house-shop.fourthwall.com/products/hat

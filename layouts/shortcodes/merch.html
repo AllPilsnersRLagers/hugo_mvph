@@ -1,0 +1,19 @@
+{{- /* Featured merch cards and a "Shop all" button, from data/merch.yaml. Photos are shrunk to web size at build time. */ -}}
+{{- with hugo.Data.merch }}
+<div class="merch-grid">
+  {{- range .items }}
+  {{- $alt := .alt | default .name }}
+  <a class="merch-card" href="{{ .link }}" target="_blank" rel="noopener">
+    {{- with resources.Get .image }}
+      {{- $img := .Resize "480x webp q80" }}
+    <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $alt }}" loading="lazy">
+    {{- else }}
+      {{- errorf "merch: photo %q not found in assets/" .image }}
+    {{- end }}
+    <span class="merch-name">{{ .name }}</span>
+    <span class="merch-price">{{ .price }}</span>
+  </a>
+  {{- end }}
+</div>
+<p class="merch-shop-all"><a class="merch-button" href="{{ .shop_url }}" target="_blank" rel="noopener">Shop all merch</a></p>
+{{- end }}

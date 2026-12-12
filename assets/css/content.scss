@@ -315,3 +315,86 @@ table {
     }
 }
 
+
+/** ======== Merch cards (layouts/shortcodes/merch.html) ========= */
+.merch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+
+    @media (max-width: 900px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 420px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.post-content a.merch-card,
+.post-holder.dark .post-content a.merch-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 12px 16px;
+    background: #ffffff;
+    color: #3a4145;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: normal;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: transform ease 0.2s, box-shadow ease 0.2s;
+
+    &:hover {
+        color: #3a4145;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    img {
+        width: 100%;
+        height: auto;
+        margin-bottom: 8px;
+    }
+}
+
+.merch-name {
+    font-weight: bold;
+    text-align: center;
+}
+
+.merch-price {
+    color: #19A974;
+    font-weight: bold;
+}
+
+.merch-shop-all {
+    text-align: center;
+}
+
+.post-content a.merch-button,
+.post-holder.dark .post-content a.merch-button {
+    display: inline-block;
+    padding: 12px 28px;
+    background: #19A974;
+    color: #ffffff;
+    border-radius: 6px;
+    text-decoration: none;
+
+    &:hover {
+        background: #13845a;
+        color: #ffffff;
+    }
+}
+
+// On a green (dark) section, a white button stands out instead
+.post-holder.dark .post-content a.merch-button {
+    background: #ffffff;
+    color: #13845a;
+
+    &:hover {
+        background: #f2efe8;
+        color: #13845a;
+    }
+}
