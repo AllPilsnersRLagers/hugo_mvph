@@ -12,4 +12,4 @@ header_menu: true
 
 ----
 
-#### See [MVPH's Calendar](music) for more details
+#### See [MVPH's Calendar](music) for more details about upcoming music and special events
