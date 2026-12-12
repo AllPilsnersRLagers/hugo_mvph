@@ -11,3 +11,5 @@ header_menu: true
 {{< upcoming-events >}}
 
 ----
+
+#### See [MVPH's Calendar](music) for more details

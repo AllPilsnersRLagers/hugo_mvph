@@ -53,7 +53,3 @@ _________________
   class="ma0 w-75"
 >}}
 
-_________________
-
-#### See our Calendar of events for a more details [here](music)
-
