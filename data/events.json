@@ -11,17 +11,6 @@
     "time_label": "5:30 PM"
   },
   {
-    "type": "music",
-    "name": "Live Music: the league of ordinary gentlemen",
-    "performer": "the league of ordinary gentlemen",
-    "description": "Live music with the league of ordinary gentlemen",
-    "about": [],
-    "start": "2026-12-18T18:00:00-05:00",
-    "end": "2026-12-18T21:00:00-05:00",
-    "date_label": "Fri. Dec. 18th",
-    "time_label": "6:00 PM"
-  },
-  {
     "type": "event",
     "name": "Beer with Santa",
     "description": "",
@@ -82,6 +71,17 @@
     "end": "2027-01-05T20:30:00-05:00",
     "date_label": "Tue. Jan. 5th",
     "time_label": "5:30 PM"
+  },
+  {
+    "type": "music",
+    "name": "Live Music: Eddie Carter",
+    "performer": "Eddie Carter",
+    "description": "Live music with Eddie Carter",
+    "about": [],
+    "start": "2027-01-09T18:00:00-05:00",
+    "end": "2027-01-09T21:00:00-05:00",
+    "date_label": "Sat. Jan. 9th",
+    "time_label": "6:00 PM"
   },
   {
     "type": "music",
@@ -159,6 +159,17 @@
     "end": "2027-02-16T20:30:00-05:00",
     "date_label": "Tue. Feb. 16th",
     "time_label": "5:30 PM"
+  },
+  {
+    "type": "music",
+    "name": "Live Music: Keith McFaden",
+    "performer": "Keith McFaden",
+    "description": "Live music with Keith McFaden",
+    "about": [],
+    "start": "2027-02-19T18:00:00-05:00",
+    "end": "2027-02-19T21:00:00-05:00",
+    "date_label": "Fri. Feb. 19th",
+    "time_label": "6:00 PM"
   },
   {
     "type": "music",
