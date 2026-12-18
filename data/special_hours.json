@@ -3,7 +3,7 @@
     "date": "2026-12-25",
     "date_label": "Fri. Dec. 25th",
     "label": "Christmas",
-    "notice": false,
+    "notice": true,
     "closed": true,
     "hours_label": "Closed"
   },
