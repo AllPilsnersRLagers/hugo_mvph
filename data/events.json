@@ -1,17 +1,6 @@
 [
   {
     "type": "music",
-    "name": "Live Music: Ronnie Boyles, Christmas music",
-    "performer": "Ronnie Boyles, Christmas music",
-    "description": "Live music with Ronnie Boyles, Christmas music",
-    "about": [],
-    "start": "2026-12-23T17:30:00-05:00",
-    "end": "2026-12-23T20:30:00-05:00",
-    "date_label": "Wed. Dec. 23rd",
-    "time_label": "5:30 PM"
-  },
-  {
-    "type": "music",
     "name": "Live Music: Mark picario",
     "performer": "Mark picario",
     "description": "Live music with Mark picario",

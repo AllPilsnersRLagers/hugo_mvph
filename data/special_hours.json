@@ -11,7 +11,7 @@
     "date": "2026-12-31",
     "date_label": "Thu. Dec. 31st",
     "label": "New years eve",
-    "notice": false,
+    "notice": true,
     "closed": false,
     "opens": "16:00",
     "closes": "01:00",
