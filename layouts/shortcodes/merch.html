@@ -1,4 +1,4 @@
-{{- /* Featured merch cards and a "Shop all" button, from data/merch.yaml. Photos are shrunk to web size at build time. */ -}}
+{{- /* Featured merch cards and a "Shop all" button, then the gift card link, from data/merch.yaml. Photos are shrunk to web size at build time. */ -}}
 {{- with hugo.Data.merch }}
 <div class="merch-grid">
   {{- range .items }}
@@ -16,4 +16,9 @@
   {{- end }}
 </div>
 <p class="merch-shop-all"><a class="merch-button" href="{{ .shop_url }}" target="_blank" rel="noopener">Shop all merch</a></p>
+{{- with .gift_card }}
+<h3 class="merch-gift-heading">{{ .heading }}</h3>
+<p>{{ .text }}</p>
+<p class="merch-shop-all"><a class="merch-button" href="{{ .link }}" target="_blank" rel="noopener">{{ .button }}</a></p>
+{{- end }}
 {{- end }}

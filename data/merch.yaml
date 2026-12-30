@@ -3,6 +3,14 @@
 # To swap an item: change its name, price, link, and put its photo in assets/images/merch/.
 shop_url: https://mountain-valley-public-house-shop.fourthwall.com/
 
+# Gift cards, shown under the "Shop all merch" button. These are the River District
+# Association's community cards (sold by Yiftee), good here and at other downtown businesses.
+gift_card:
+  heading: Gift Cards
+  text: Give the gift of a night out! We accept River District Dollars, the Danville gift card you can spend here and at other participating River District businesses.
+  button: Buy a gift card
+  link: https://danville-va.yiftee.com/business/mountain-valley-public-house-571322?utm_source=merchant_badge&utm_medium=badge&utm_campaign=river-district-dollars---danville--va-danville&utm_content=mountain-valley-public-house-571322
+
 items:
   - name: Green Logo Tee
     price: "$20"
