@@ -107,14 +107,14 @@ enableEmoji = true
 [languages]
   [languages.en]
     weight = 10
-    languageName = "English"
+    label = "English"
     contentDir = "content/en"
   # Add languages here
   # [languages.de]
     # title = "Erika Musterfrau - Ernährungshilfe & Kochberatung"
     # weight = 20
     # contentDir = "content/de"
-    # languageName = "Deutsch"
+    # label = "Deutsch"
 
 
 # Let templates read Netlify's COMMIT_REF, so the homepage can say which
