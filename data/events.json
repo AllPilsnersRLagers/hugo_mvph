@@ -1,16 +1,5 @@
 [
   {
-    "type": "music",
-    "name": "Live Music: Mark picario",
-    "performer": "Mark picario",
-    "description": "Live music with Mark picario",
-    "about": [],
-    "start": "2026-12-30T17:30:00-05:00",
-    "end": "2026-12-30T20:30:00-05:00",
-    "date_label": "Wed. Dec. 30th",
-    "time_label": "5:30 PM"
-  },
-  {
     "type": "event",
     "name": "New years eve party",
     "description": "",
@@ -149,6 +138,17 @@
     "start": "2027-03-16T17:30:00-04:00",
     "end": "2027-03-16T20:30:00-04:00",
     "date_label": "Tue. Mar. 16th",
+    "time_label": "5:30 PM"
+  },
+  {
+    "type": "music",
+    "name": "Live Music: pickn' n pints, Blue grass jam",
+    "performer": "pickn' n pints, Blue grass jam",
+    "description": "Live music with pickn' n pints, Blue grass jam",
+    "about": [],
+    "start": "2027-03-30T17:30:00-04:00",
+    "end": "2027-03-30T20:30:00-04:00",
+    "date_label": "Tue. Mar. 30th",
     "time_label": "5:30 PM"
   }
 ]
