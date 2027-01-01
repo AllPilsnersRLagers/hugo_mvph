@@ -1,25 +1,5 @@
 [
   {
-    "type": "event",
-    "name": "New years eve party",
-    "description": "",
-    "start": "2026-12-31T21:00:00-05:00",
-    "end": "2027-01-01T01:00:00-05:00",
-    "date_label": "Thu. Dec. 31st",
-    "time_label": "9:00 PM"
-  },
-  {
-    "type": "music",
-    "name": "Live Music: DJ",
-    "performer": "DJ",
-    "description": "Live music with DJ",
-    "about": [],
-    "start": "2026-12-31T21:30:00-05:00",
-    "end": "2027-01-01T00:30:00-05:00",
-    "date_label": "Thu. Dec. 31st",
-    "time_label": "9:30 PM"
-  },
-  {
     "type": "music",
     "name": "Live Music: pickn' n pints, Blue grass jam",
     "performer": "pickn' n pints, Blue grass jam",
@@ -149,6 +129,17 @@
     "start": "2027-03-30T17:30:00-04:00",
     "end": "2027-03-30T20:30:00-04:00",
     "date_label": "Tue. Mar. 30th",
+    "time_label": "5:30 PM"
+  },
+  {
+    "type": "music",
+    "name": "Live Music: Mike Oregano",
+    "performer": "Mike Oregano",
+    "description": "Live music with Mike Oregano",
+    "about": [],
+    "start": "2027-03-31T17:30:00-04:00",
+    "end": "2027-03-31T20:30:00-04:00",
+    "date_label": "Wed. Mar. 31st",
     "time_label": "5:30 PM"
   }
 ]
